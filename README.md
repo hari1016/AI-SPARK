@@ -1,60 +1,78 @@
-# AI SPARK Workshop — University of Arizona
+ # AI SPARK Workshop — University of Arizona
 
-Two self-contained demos for the workshop. Run them independently.
-
----
-
-## Demo 1 — LLM Internals: Reasoning vs Standard
-
-**File:** `LLM_demo_workshop.py`
-
-A Gradio web app that loads two models side by side and lets you watch what's happening inside them.
-
-**What it shows:**
-- **Reasoning model** (Qwen3-8B) vs **standard model** (Llama-3-8B-Instruct) answering the same question
-- **Tokenization** — how the standard model splits text into tokens
-- **Logit Lens** — top-5 next-token predictions at every generation step (final layer)
-- **Attention heatmap** — which tokens the model attends to when generating each word
-
-**Requirements:** Two A100 GPUs recommended (both models load in bfloat16, ~16 GB VRAM each)
-
-**Setup:**
-```bash
-pip install --upgrade "tokenizers>=0.21" "transformers>=4.51" accelerate gradio plotly torch
-python LLM_demo_workshop.py
-# Open http://localhost:7860
-```
-
-**Usage:**
-- Click **Run Reasoning** to generate with Qwen3-8B and populate the *Compare Answers* tab
-- Click **Run Standard** to generate with Llama-3-8B and populate all other tabs
-- Try the default question: *"How many r's are in the word strawberry?"*
-
----
-
-## Demo 2 — RAG from Scratch with LlamaIndex
+## RAG from Scratch with LlamaIndex
 
 **File:** `rag_app/aispark_llamaindex_demo.ipynb`
 
-A step-by-step Jupyter notebook where attendees build a RAG pipeline cell by cell, ending with a live Gradio app.
+A step-by-step Jupyter notebook where attendees build a Retrieval-Augmented Generation (RAG) pipeline cell by cell, ending with a live Gradio web app.
 
-**What it shows:**
-- How documents are chunked, embedded, and stored in a vector index
-- How retrieval works — inspecting raw retrieved chunks before the LLM sees them
-- RAG vs raw LLM side-by-side to demonstrate hallucination
-- Multi-turn chat backed by a document index
-- Live document upload and re-indexing in the final Gradio app
+### What you'll build
 
-**Stack:** Groq (free LLM API) · HuggingFace embeddings (local) · LlamaIndex · Gradio
+An AI that answers questions about UofA ECE courses using only your own documents — no fine-tuning required.
 
-**Setup:**
+```
+Your Question
+    │
+    ▼
+Embed query ──► Search index ──► Top-k relevant chunks
+                                        │
+                                        ▼
+                             LLM reads chunks + answers
+```
+
+### Stack (all free)
+
+| Component | Tool |
+|-----------|------|
+| LLM | [Groq](https://console.groq.com) — fast, free cloud API |
+| Embeddings | HuggingFace `all-MiniLM-L6-v2` — runs locally, no API key |
+| Vector store | LlamaIndex in-memory |
+| App UI | Gradio |
+
+### What each section covers
+
+1. **Install** — one pip command with pinned versions
+2. **API Key** — set your free Groq key
+3. **Configure LLM + Embeddings** — wire up Groq and a local embedding model
+4. **Load Documents** — parse PDFs and CSVs with identity-aware chunking
+5. **Build the Index** — chunk, embed, and store in a vector index
+6. **Peek Inside** — inspect raw retrieved chunks before the LLM sees them
+7. **Ask Questions** — query the index end-to-end
+8. **See the Sources** — trace every answer back to its source document
+9. **RAG vs Raw LLM** — same question both ways; watch the raw model hallucinate
+10. **Chat Mode** — multi-turn conversation backed by the index
+11. **Custom System Prompt** — change the model's persona and constraints
+12. **Gradio App** — live web app with file upload, RAG vs Raw comparison, and chat
+
+### Setup
+
+**1. Get a free Groq API key**
+
+Sign up at [console.groq.com](https://console.groq.com) → API Keys → Create.
+
+**2. Install dependencies**
+
+```bash
+pip install "llama-index-core>=0.14.3,<0.15" "llama-index-llms-groq>=0.5.0,<0.6" \
+    "llama-index-embeddings-huggingface>=0.7.0,<0.8" \
+    "llama-index-llms-openai-like>=0.5.2,<0.6" \
+    "pdfplumber>=0.11" "openpyxl>=3.1" "gradio>=5.0,<6.0" "pandas>=2.0"
+```
+
+**3. Launch**
+
 ```bash
 cd rag_app
-# Get a free Groq API key at https://console.groq.com
 export GROQ_API_KEY=gsk_...
 jupyter notebook aispark_llamaindex_demo.ipynb
 ```
 
 Run each cell in order — the notebook is the demo.
 
-> The `rag_app/` directory contains additional standalone scripts (`app.py`, `rag_engine.py`) with their own `README.md`. Those are not needed for the workshop.
+### Sample data
+
+`rag_app/data/` includes two ECE course documents to get started:
+- `ElectricalandComputerEngineering25-26.pdf` — degree requirements and course sequence
+- `Syllabus-ECE274A-SP25-DigitalLogic 1.pdf` — course syllabus
+
+You can upload additional documents directly in the final Gradio app cell.

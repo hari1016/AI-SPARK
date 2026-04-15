@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.py
+
+# Vector DB / model cache
+rag_app/chroma_db/
+*.faiss
+*.index
+
+# SLURM / HPC job outputs
+*.out
+*.err
+
+# Environment
+.env
+.env.local
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
